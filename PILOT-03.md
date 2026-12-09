@@ -33,6 +33,10 @@ Neural upgraded Compact, preserving the chosen wording. One heavily loaded launc
 
 [Recorded demonstration](https://github.com/9059Rohith/tamizh-edge/releases/download/v0.3.0/Tamizh-Edge-Demo-03.mp4) uses four screen recordings. The exact bundled speech clips were synchronized to the visible states. Waiting periods were shortened, so measure latency from the app logs. Video checks covered decoding, duration, four request windows, four reply windows and visual inspection.
 
+The installed Neural package also passed the practice route regression in cached mode. It proposed #42, corrected to #24, cancelled, confirmed a fresh proposal, reduced the remaining count to two, preserved the change after a process restart and restored three stops on reset. In the connected test, the cached route answered offline. A confirmed change to #44 survived a process restart while the PostgreSQL service still showed two events and version 1. Reconnection produced three events and version 2. Another sync produced no extra event. The emulator lacks a cellular service, so the test toggled airplane mode and Wi-Fi.
+
+Five subsequent fresh app processes reached the interactive voice screen. The route-ready markers were 4102, 2500, 1976, 1878, 1570 ms. The initial timeout remains relevant despite these successful retries.
+
 ## Engineering scope
 
 The frontend records mono PCM at 16 kHz. A streaming INT8 transducer produces Tamil text. An adaptive energy threshold can end capture after at least 300 ms of detected speech and 900 ms of trailing quiet. The 12-second maximum and tap-to-stop remain available. Continuous noise can defeat this heuristic. It is separate from the sample player.
