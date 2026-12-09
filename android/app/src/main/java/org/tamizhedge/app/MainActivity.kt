@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.*
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -61,12 +62,15 @@ class MainActivity:ComponentActivity(){
     }
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(0xff0f1424.toInt())
+        )
         val am=getSystemService(android.app.ActivityManager::class.java)
         lite=android.app.ActivityManager.MemoryInfo().also{am.getMemoryInfo(it)}.totalMem<2400L*1024*1024
         lifecycleScope.launch{while(isActive){refresh();delay(1800)}}
         setContent{MaterialTheme(colorScheme=darkColorScheme(primary=lime,background=bg,surface=surface,onSurface=white,onPrimary=bg)){
-            Screen()
+            Surface(Modifier.fillMaxSize(),color=bg,contentColor=white){ Screen() }
         }}
     }
     override fun onStop(){
