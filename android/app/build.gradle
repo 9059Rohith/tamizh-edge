@@ -4,15 +4,25 @@ plugins {
  id 'org.jetbrains.kotlin.plugin.compose'
  id 'org.jetbrains.kotlin.kapt'
 }
+def compact = providers.gradleProperty('compact').orNull == 'true'
+def smallAssets = tasks.register('compactAssets', Sync) {
+ from 'src/main/assets'
+ exclude 'flow_decoder.onnx', 'text_encoder.onnx', 'vocoder.onnx', 'config.json'
+ into layout.buildDirectory.dir('compactAssets')
+}
 android {
+ sourceSets.main.java.srcDir(compact ? 'src/compact/java' : 'src/neural/java')
+ if (compact) sourceSets.main.assets.setSrcDirs([layout.buildDirectory.dir('compactAssets').get().asFile])
+
  namespace 'org.tamizhedge.app'
  compileSdk 36
  defaultConfig {
   applicationId 'org.tamizhedge.app'
   minSdk 26
   targetSdk 35
-  versionCode 1
-  versionName '0.1.0'
+  versionCode 2
+  versionName '0.2.0'
+  buildConfigField 'boolean', 'COMPACT', compact.toString()
   ndk { abiFilters 'arm64-v8a','x86_64' }
  }
  signingConfigs {
@@ -26,7 +36,7 @@ android {
   }
  }
  buildTypes { release { if (System.getenv('TE_STORE')) signingConfig signingConfigs.pilot } }
- buildFeatures { compose true }
+ buildFeatures { compose true; buildConfig true }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
  kotlinOptions { jvmTarget = '17' }
  packaging { jniLibs { pickFirsts += ['lib/x86/libonnxruntime.so'] } }
@@ -34,7 +44,7 @@ android {
 }
 dependencies {
  implementation files('libs/sherpa.aar')
- implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.22.0'
+ if (!compact) implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.22.0'
  implementation 'androidx.activity:activity-compose:1.10.1'
  implementation platform('androidx.compose:compose-bom:2025.05.01')
  implementation 'androidx.compose.material3:material3'
@@ -45,3 +55,7 @@ dependencies {
  testImplementation 'junit:junit:4.13.2'
 }
 
+
+if (compact) {
+ tasks.named('preBuild').configure { dependsOn(smallAssets) }
+}

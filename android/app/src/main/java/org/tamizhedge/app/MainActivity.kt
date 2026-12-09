@@ -55,11 +55,25 @@ class MainActivity:ComponentActivity(){
     private var last by mutableStateOf("Never")
     private var keyboard by mutableStateOf(false)
     private var samples by mutableStateOf(false)
-    private var lite by mutableStateOf(false)
+    private var lite by mutableStateOf(true)
+    private var ready by mutableStateOf(false)
+    private var refreshJob:Job?=null
     private var interrupted=false
+    private val phrases by lazy { getSharedPreferences("local_read_only_phrases",MODE_PRIVATE) }
+    private var teachable by mutableStateOf(false)
+    private fun teach(action:String) {
+        if(busy.isNotEmpty() || action !in setOf("next","count"))return
+        val key=aliasKey(heard)?:return
+        phrases.edit().putString(key,action).apply()
+        teachable=false
+        turn(heard)
+    }
     private val permission=registerForActivityResult(ActivityResultContracts.RequestPermission()){ok->
         if(ok)turn() else message="Microphone permission is off. Try a sample or the keyboard."
     }
+    private var mounted=false
+    private val launchStart=android.os.SystemClock.elapsedRealtime()
+    private var drawn=false
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -67,13 +81,50 @@ class MainActivity:ComponentActivity(){
             navigationBarStyle = SystemBarStyle.dark(0xff0f1424.toInt())
         )
         val am=getSystemService(android.app.ActivityManager::class.java)
-        lite=android.app.ActivityManager.MemoryInfo().also{am.getMemoryInfo(it)}.totalMem<2400L*1024*1024
-        lifecycleScope.launch{while(isActive){refresh();delay(1800)}}
+        lite=BuildConfig.COMPACT || am.isLowRamDevice || android.app.ActivityManager.MemoryInfo().also{am.getMemoryInfo(it)}.totalMem<4200L*1024*1024
+
+        // Let the window receive focus before Compose measures the route on cold starts.
+        val splash=android.widget.ImageView(this).apply{
+            setBackgroundColor(0xff080c19.toInt())
+            setImageResource(R.drawable.logo)
+            scaleType=android.widget.ImageView.ScaleType.CENTER
+            contentDescription="Opening Tamizh Edge"
+        }
+        setContentView(splash)
+        // Multi-window activities may be visible without ever gaining focus.
+        splash.postDelayed({mountScreen()},600)
+    }
+    override fun onWindowFocusChanged(hasFocus:Boolean){
+        super.onWindowFocusChanged(hasFocus)
+        if(hasFocus && !mounted)window.decorView.post { mountScreen() }
+    }
+    private fun mountScreen(){
+        if(mounted || isDestroyed || isFinishing)return
+        mounted=true
         setContent{MaterialTheme(colorScheme=darkColorScheme(primary=lime,background=bg,surface=surface,onSurface=white,onPrimary=bg)){
             Surface(Modifier.fillMaxSize(),color=bg,contentColor=white){ Screen() }
+            if(ready && !drawn)LaunchedEffect(Unit){
+                withFrameNanos { }
+                drawn=true
+                reportFullyDrawn()
+                Log.i("Tamizh","routeReadyMs="+(android.os.SystemClock.elapsedRealtime()-launchStart))
+            }
         }}
     }
+    override fun onStart(){
+        super.onStart()
+        refreshJob=lifecycleScope.launch {
+            delay(120)
+            while(isActive){
+                refresh()
+                ready=true
+                delay(if(entries.any { it.state=="pending" }) 1800L else 10000L)
+            }
+        }
+    }
     override fun onStop(){
+        refreshJob?.cancel()
+
         interrupted=true; ears.listening=false
         reply=null
         super.onStop()
@@ -97,13 +148,15 @@ class MainActivity:ComponentActivity(){
         return ShortArray(bytes.size/2).also{ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it)}
     }
     private fun turn(typed:String?=null,clip:Int?=null){
+        if(!ready){message="Loading the route. Please try again.";return}
         if(busy=="Listening"){ears.listening=false;busy="Recognizing";return}
         if(busy!="")return
         if(typed==null && clip==null && checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){
             permission.launch(Manifest.permission.RECORD_AUDIO);return
         }
         interrupted=false
-        val old=reply?.proposal
+        val previous=reply
+        val old=previous?.proposal
         lifecycleScope.launch{
             busy=if(typed!=null)"Checking" else "Recognizing"
             message="";metrics="";keyboard=false;samples=false
@@ -116,9 +169,19 @@ class MainActivity:ComponentActivity(){
                 if(interrupted)return@launch
                 val decoded=System.nanoTime()
                 heard=input.ifBlank{"No speech detected"}
-                var answer=decide(input,stops,old)
+                val plain=if(isReplay(input))replay(previous,System.currentTimeMillis(),routeToday()) else decide(input,stops,old)
+                val key=if(plain==unsure && old==null)aliasKey(input) else null
+                val learned=key?.let{phrases.getString(it,null)}
+                teachable=key!=null && learned==null
+                var answer=if(learned=="next" || learned=="count")decide(learned,stops,null) else plain
                 if(answer.save){
-                    withContext(Dispatchers.IO){store.save(checkNotNull(answer.proposal))}
+                    try {
+                        withContext(Dispatchers.IO){store.save(checkNotNull(answer.proposal))}
+                    } catch(e:android.database.sqlite.SQLiteFullException){
+                        reply=null
+                        message="Storage full. No new change saved. Free space and check Sync."
+                        return@launch
+                    }
                     answer=if(store.demo)Reply("Practice saved locally · no server change","இது பயிற்சி மட்டும்.") else saved
                     refresh()
                 }
@@ -133,10 +196,10 @@ class MainActivity:ComponentActivity(){
                 if(interrupted)return@launch
                 val elapsed=(System.nanoTime()-decoded)/1000000
                 val mem=withContext(Dispatchers.IO){Debug.getPss()/1024}
-                metrics="$mode · ${elapsed} ms · $mem MiB PSS"
+                metrics="$mode · ${(decoded-start)/1000000} + ${elapsed} ms · $mem MiB PSS"
                 Log.i("Tamizh","source=${if(clip!=null)"fixture-$clip" else if(typed!=null)"keyboard" else "mic"} inputMs=${(decoded-start)/1000000} replyMs=$elapsed samples=${pcm.size} pssMiB=$mem mode=$mode")
                 busy="Speaking"
-                withContext(Dispatchers.IO){voice.play(pcm)}
+                withContext(Dispatchers.IO){play(pcm)}
             }catch(e:Exception){
                 Log.e("Tamizh","Turn failed",e)
                 reply=null;message="Could not finish. Check Sync before retrying."
@@ -155,6 +218,7 @@ class MainActivity:ComponentActivity(){
                 Spacer(Modifier.height(10.dp))
                 Text(listOf("Voice dispatch","Route 07","Sync center")[tab],fontSize=29.sp,fontWeight=FontWeight.Bold,letterSpacing=(-.9).sp)
                 Text(if(tab==0)"Route 07  ·  Coimbatore" else if(tab==1)"Coimbatore  ·  ${stops.size} stops" else "Changes stay on this phone until accepted.",color=muted,fontSize=15.sp,modifier=Modifier.padding(top=3.dp))
+                if(linked && tab==0)Text("Saved route · $last · Check Sync for updates",color=amber,fontSize=12.sp)
                 if(message.isNotEmpty())Text(message,color=amber,fontSize=14.sp,modifier=Modifier.padding(top=8.dp))
                 when(tab){0->Assistant();1->Route();else->Sync()}
                 Spacer(Modifier.height(14.dp))
@@ -178,7 +242,7 @@ class MainActivity:ComponentActivity(){
         val size=if(has)136.dp else if(resources.configuration.screenHeightDp<740)214.dp else 270.dp
         Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally){
             Box(Modifier.size(size).clip(CircleShape).clickable{turn()},contentAlignment=Alignment.Center){
-                Ring(busy.isNotEmpty())
+                Ring(busy=="Listening")
                 Icon(if(busy=="Listening")Glyph.Stop else Glyph.MicNone,"Speak Tamil",tint=white,modifier=Modifier.size(if(has)44.dp else 67.dp))
             }
             Text(when(busy){""->"Tap to speak";"Listening"->"Listening · tap to stop";else->busy},fontWeight=FontWeight.SemiBold,fontSize=19.sp)
@@ -186,7 +250,15 @@ class MainActivity:ComponentActivity(){
                 Text(heard,fontSize=13.sp,color=muted,modifier=Modifier.padding(top=10.dp))
                 Text(a!!.ta,color=lime,fontSize=16.sp,lineHeight=23.sp,modifier=Modifier.padding(top=5.dp))
                 Text(a.en,fontSize=15.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=5.dp))
-                if(metrics.isNotEmpty())Text(metrics,fontSize=12.sp,color=muted,modifier=Modifier.padding(top=4.dp))
+                if(metrics.isNotEmpty())Text("Input + reply · "+metrics,fontSize=12.sp,color=muted,modifier=Modifier.padding(top=4.dp))
+                if(teachable && busy.isEmpty()){
+                    Text("Remember this phrase on this phone?",fontSize=14.sp,color=muted)
+                    Row {
+                        TextButton({teach("next")}){Text("Next address")}
+                        TextButton({teach("count")}){Text("Remaining count")}
+                    }
+                }
+                if(a.proposal==null && !teachable)TextButton({turn("repeat")},enabled=busy==""){Text("Hear again")}
                 if(a.proposal!=null)Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
                     Button(enabled=busy.isEmpty(),onClick={turn("confirm")}){Text("Confirm")}
                     OutlinedButton(enabled=busy.isEmpty(),onClick={turn("cancel")}){Text("Cancel")}
@@ -207,7 +279,7 @@ class MainActivity:ComponentActivity(){
                 labels.forEachIndexed{j,l->Text(l,fontSize=13.sp,lineHeight=17.sp,modifier=Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).background(surface).clickable(enabled=busy==""){turn(clip=i*2+j)}.padding(10.dp))}
             }}
         }
-        val next=stops.firstOrNull{it.status=="Assigned" && (it.day.isEmpty()||it.day<=routeToday().toString())}
+        val next=stops.sortedBy{it.window}.firstOrNull{it.status=="Assigned" && (it.day.isEmpty()||it.day<=routeToday().toString())}
         Spacer(Modifier.height(18.dp))
         if(next!=null)StopCard(next,true){tab=1}
         else Text("No assigned stops for today",color=muted)
@@ -232,7 +304,7 @@ class MainActivity:ComponentActivity(){
     @Composable private fun Sync(){
         var base by remember{mutableStateOf(store.url.ifEmpty{"http://10.0.2.2:18765"})}
         var pass by remember{mutableStateOf("")}
-        var form by remember{mutableStateOf(!linked)}
+        var form by remember(linked){mutableStateOf(!linked)}
         var legal by remember{mutableStateOf(false)}
         Spacer(Modifier.height(15.dp))
         Text(if(linked)"Last sync · $last" else "Practice mode · local only",color=lime,fontWeight=FontWeight.Bold)
@@ -243,20 +315,30 @@ class MainActivity:ComponentActivity(){
         }
         if(form){
             OutlinedTextField(base,{base=it},singleLine=true,label={Text("Dispatch server URL")},modifier=Modifier.fillMaxWidth())
-            OutlinedTextField(pass,{pass=it},singleLine=true,label={Text("Driver password")},visualTransformation=PasswordVisualTransformation(),modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(pass,{pass=it},keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(keyboardType=androidx.compose.ui.text.input.KeyboardType.Password),singleLine=true,label={Text("Driver password")},visualTransformation=PasswordVisualTransformation(),modifier=Modifier.fillMaxWidth())
             Button({val key=pass;pass="";network{store.connect(base,key)}},enabled=busy==""&&pass.isNotBlank()){Text("Connect to dispatch")}
         }
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-            Text("Use cached Tamil replies",modifier=Modifier.weight(1f));Switch(lite,{lite=it})
+            Text(if(BuildConfig.COMPACT)"Compact · offline Tamil replies" else "Use cached Tamil replies",modifier=Modifier.weight(1f))
+            if(!BuildConfig.COMPACT)Switch(lite,{lite=it})
         }
         Text("Activity · ${entries.size}",fontWeight=FontWeight.Bold,fontSize=19.sp,modifier=Modifier.padding(vertical=10.dp))
         if(entries.isEmpty())Text("No changes on this phone yet.",color=muted)
         entries.take(30).forEach{e->
             val op=JSONObject(e.payload)
             Text("#${op.getInt("order")}  ·  ${op.getString("action")}  ·  ${e.state}",color=if(e.state=="accepted")lime else amber,modifier=Modifier.padding(vertical=8.dp))
+            val detail=when(e.state){
+                "conflict"->"Order changed elsewhere. Review the latest route."
+                "expired"->"Date expired. Select a new date."
+                "rejected"->"Assignment unavailable. Check with dispatch."
+                else->null
+            }
+            if(detail!=null)Text(detail,color=muted,fontSize=13.sp)
             HorizontalDivider(color=stroke)
         }
         TextButton({legal=!legal}){Text("Speech models & licenses")}
+        if(!linked && entries.isNotEmpty())TextButton({network{store.resetPractice()}}){Text("Reset practice route")}
+        TextButton({phrases.edit().clear().apply();message="Personal phrases erased"}){Text("Forget personal phrases")}
         if(legal)Text(listOf("CREDITS.txt","tts-LICENSE.md","third-party.txt").joinToString("\n"){assets.open(it).bufferedReader().use{r->r.readText()}},fontSize=12.sp,lineHeight=18.sp,color=muted)
     }
 }
@@ -292,13 +374,13 @@ class MainActivity:ComponentActivity(){
     Canvas(Modifier.fillMaxSize()){
         val radius=size.width*.375f
         drawCircle(Brush.radialGradient(listOf(Color.Transparent,Color.Transparent,Color(0x26359904),Color.Transparent),center,size.width*.5f))
-        val paint=android.graphics.Paint().apply{color=lime.toArgb();strokeCap=android.graphics.Paint.Cap.ROUND;strokeWidth=size.width*.012f;setShadowLayer(size.width*.035f,0f,0f,0xABAEFF00.toInt());isAntiAlias=true}
+        val paint=android.graphics.Paint().apply{color=lime.toArgb();strokeCap=android.graphics.Paint.Cap.ROUND;strokeWidth=size.width*.012f;isAntiAlias=true}
         repeat(104){i->
             val a=i*2f*PI.toFloat()/104f
             val h=(.035f+.047f*abs(sin(a*9+phase)*cos(a*13))+.115f*abs(cos(2*a)).pow(34f)+if(active).065f*abs(sin(a*5+phase)) else 0f)*size.width
             val v=Offset(cos(a),sin(a));val l=center+v*(radius-h*.47f);val u=center+v*(radius+h*.53f)
+            drawLine(lime.copy(alpha=.12f),l,u,size.width*.026f,StrokeCap.Round)
             drawContext.canvas.nativeCanvas.drawLine(l.x,l.y,u.x,u.y,paint)
         }
     }
 }
-

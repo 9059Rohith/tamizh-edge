@@ -36,13 +36,23 @@ class Store private constructor(val ctx:Context){
     val demo get()=url.isEmpty()
     val last get()=prefs.getString("last","Never")?:"Never"
     fun stops():List<Stop>{
-        val body=dao.snapshot()?.body ?:return if(demo)demoStops else emptyList()
+        if(demo){
+            val changes=dao.all().filter{it.state=="practice"}.map{JSONObject(it.payload)}
+            return demoStops.map { stop ->
+                val op=changes.firstOrNull{it.getInt("order")==stop.id}
+                if(op==null)stop else stop.copy(
+                    status=if(op.getString("action")=="deliver")"Delivered" else "Rescheduled",
+                    day=if(op.isNull("day"))stop.day else op.getString("day"),version=stop.version+1)
+            }
+        }
+        val body=dao.snapshot()?.body ?:return emptyList()
         val rows=JSONObject(body).getJSONArray("orders")
         return (0 until rows.length()).map{ i->
             val j=rows.getJSONObject(i)
             Stop(j.getInt("id"),j.getString("recipient"),j.getString("area"),j.getString("window"),j.getString("status"),j.getString("day"),j.getInt("version"))
         }.sortedBy{it.window}
     }
+    @Synchronized fun resetPractice(){check(demo);dao.clearHistory()}
     @Synchronized fun save(p:Proposal){
         check(stops().any{it.id==p.id && it.version==p.version && it.status=="Assigned"})
         check(dao.all().none{it.state=="pending" && JSONObject(it.payload).getInt("order")==p.id}){"Already queued"}
@@ -50,7 +60,9 @@ class Store private constructor(val ctx:Context){
         val data=JSONObject().put("key",key).put("order",p.id).put("version",p.version).put("confirmed",true)
             .put("action",if(p.day==null)"deliver" else "reschedule").put("day",p.day?:JSONObject.NULL)
         dao.add(Entry(key,data.toString(),if(demo)"practice" else "pending",System.currentTimeMillis()))
-        if(!demo)schedule()
+        if(!demo)try{schedule()}catch(_:IllegalStateException){
+            // The entry is durable. Manual sync and the next connection can still send it.
+        }
     }
     private fun api(path:String,body:String?=null,base:String=url,token:String?=prefs.getString("token",null)):JSONObject{
         val http=URL(base+path).openConnection() as HttpURLConnection

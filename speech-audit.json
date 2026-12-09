@@ -1,0 +1,541 @@
+{
+  "dataset": "SPRINGLab/IndicVoices-R_Tamil",
+  "split": "train",
+  "revision": "7982e64564ad4fff33a7be654a8f69b0b388b760",
+  "summary": {
+    "clips": 51,
+    "seconds": 305.52,
+    "wer": 0.4773,
+    "cer": 0.1386
+  },
+  "districts": {
+    "Coimbatore": {
+      "clips": 6,
+      "seconds": 38.97,
+      "wer": 0.551,
+      "cer": 0.1576
+    },
+    "Dharmapuri": {
+      "clips": 2,
+      "seconds": 10.71,
+      "wer": 0.3889,
+      "cer": 0.121
+    },
+    "Erode": {
+      "clips": 3,
+      "seconds": 17.14,
+      "wer": 0.1613,
+      "cer": 0.0134
+    },
+    "Kallakurichi": {
+      "clips": 6,
+      "seconds": 30.61,
+      "wer": 0.4219,
+      "cer": 0.1368
+    },
+    "Krishnagiri": {
+      "clips": 3,
+      "seconds": 17.78,
+      "wer": 0.1154,
+      "cer": 0.0052
+    },
+    "Mayiladuthurai": {
+      "clips": 3,
+      "seconds": 18.01,
+      "wer": 0.2917,
+      "cer": 0.0663
+    },
+    "Nagapattinam": {
+      "clips": 6,
+      "seconds": 38.97,
+      "wer": 0.4878,
+      "cer": 0.1607
+    },
+    "Namakkal": {
+      "clips": 6,
+      "seconds": 40.62,
+      "wer": 0.5714,
+      "cer": 0.1827
+    },
+    "Salem": {
+      "clips": 6,
+      "seconds": 43.78,
+      "wer": 0.6136,
+      "cer": 0.1693
+    },
+    "Tiruppur": {
+      "clips": 6,
+      "seconds": 32.08,
+      "wer": 0.5484,
+      "cer": 0.1786
+    },
+    "Tiruvarur": {
+      "clips": 4,
+      "seconds": 16.85,
+      "wer": 0.2963,
+      "cer": 0.0631
+    }
+  },
+  "unavailable": [],
+  "observations": [
+    {
+      "row": 1,
+      "district": "Tiruppur",
+      "seconds": 2.46,
+      "words": 3,
+      "word_errors": 3,
+      "chars": 18,
+      "char_errors": 5
+    },
+    {
+      "row": 21,
+      "district": "Namakkal",
+      "seconds": 6.71,
+      "words": 12,
+      "word_errors": 7,
+      "chars": 60,
+      "char_errors": 10
+    },
+    {
+      "row": 25,
+      "district": "Namakkal",
+      "seconds": 7.07,
+      "words": 20,
+      "word_errors": 10,
+      "chars": 121,
+      "char_errors": 12
+    },
+    {
+      "row": 26,
+      "district": "Kallakurichi",
+      "seconds": 5.43,
+      "words": 15,
+      "word_errors": 9,
+      "chars": 80,
+      "char_errors": 18
+    },
+    {
+      "row": 29,
+      "district": "Nagapattinam",
+      "seconds": 4.19,
+      "words": 4,
+      "word_errors": 2,
+      "chars": 35,
+      "char_errors": 4
+    },
+    {
+      "row": 35,
+      "district": "Kallakurichi",
+      "seconds": 4.67,
+      "words": 5,
+      "word_errors": 1,
+      "chars": 30,
+      "char_errors": 1
+    },
+    {
+      "row": 36,
+      "district": "Namakkal",
+      "seconds": 5.25,
+      "words": 14,
+      "word_errors": 8,
+      "chars": 88,
+      "char_errors": 15
+    },
+    {
+      "row": 44,
+      "district": "Namakkal",
+      "seconds": 7.55,
+      "words": 22,
+      "word_errors": 18,
+      "chars": 136,
+      "char_errors": 51
+    },
+    {
+      "row": 45,
+      "district": "Nagapattinam",
+      "seconds": 7.36,
+      "words": 16,
+      "word_errors": 7,
+      "chars": 101,
+      "char_errors": 13
+    },
+    {
+      "row": 56,
+      "district": "Krishnagiri",
+      "seconds": 7.85,
+      "words": 11,
+      "word_errors": 2,
+      "chars": 80,
+      "char_errors": 0
+    },
+    {
+      "row": 57,
+      "district": "Namakkal",
+      "seconds": 6.78,
+      "words": 11,
+      "word_errors": 4,
+      "chars": 83,
+      "char_errors": 4
+    },
+    {
+      "row": 59,
+      "district": "Salem",
+      "seconds": 6.78,
+      "words": 18,
+      "word_errors": 14,
+      "chars": 113,
+      "char_errors": 25
+    },
+    {
+      "row": 64,
+      "district": "Kallakurichi",
+      "seconds": 3.71,
+      "words": 4,
+      "word_errors": 1,
+      "chars": 29,
+      "char_errors": 1
+    },
+    {
+      "row": 70,
+      "district": "Salem",
+      "seconds": 8.23,
+      "words": 14,
+      "word_errors": 6,
+      "chars": 87,
+      "char_errors": 8
+    },
+    {
+      "row": 84,
+      "district": "Namakkal",
+      "seconds": 7.26,
+      "words": 19,
+      "word_errors": 9,
+      "chars": 114,
+      "char_errors": 18
+    },
+    {
+      "row": 88,
+      "district": "Coimbatore",
+      "seconds": 8.71,
+      "words": 27,
+      "word_errors": 15,
+      "chars": 145,
+      "char_errors": 22
+    },
+    {
+      "row": 98,
+      "district": "Tiruppur",
+      "seconds": 6.93,
+      "words": 5,
+      "word_errors": 0,
+      "chars": 39,
+      "char_errors": 0
+    },
+    {
+      "row": 102,
+      "district": "Coimbatore",
+      "seconds": 6.4,
+      "words": 18,
+      "word_errors": 17,
+      "chars": 114,
+      "char_errors": 42
+    },
+    {
+      "row": 111,
+      "district": "Dharmapuri",
+      "seconds": 5.4,
+      "words": 10,
+      "word_errors": 6,
+      "chars": 67,
+      "char_errors": 13
+    },
+    {
+      "row": 112,
+      "district": "Nagapattinam",
+      "seconds": 5.15,
+      "words": 12,
+      "word_errors": 9,
+      "chars": 70,
+      "char_errors": 20
+    },
+    {
+      "row": 139,
+      "district": "Kallakurichi",
+      "seconds": 5.25,
+      "words": 14,
+      "word_errors": 4,
+      "chars": 89,
+      "char_errors": 11
+    },
+    {
+      "row": 141,
+      "district": "Salem",
+      "seconds": 6.69,
+      "words": 8,
+      "word_errors": 7,
+      "chars": 56,
+      "char_errors": 9
+    },
+    {
+      "row": 145,
+      "district": "Tiruppur",
+      "seconds": 5.34,
+      "words": 17,
+      "word_errors": 7,
+      "chars": 108,
+      "char_errors": 16
+    },
+    {
+      "row": 152,
+      "district": "Kallakurichi",
+      "seconds": 8.8,
+      "words": 23,
+      "word_errors": 11,
+      "chars": 150,
+      "char_errors": 22
+    },
+    {
+      "row": 154,
+      "district": "Kallakurichi",
+      "seconds": 2.75,
+      "words": 3,
+      "word_errors": 1,
+      "chars": 24,
+      "char_errors": 2
+    },
+    {
+      "row": 156,
+      "district": "Tiruvarur",
+      "seconds": 2.46,
+      "words": 6,
+      "word_errors": 2,
+      "chars": 34,
+      "char_errors": 3
+    },
+    {
+      "row": 158,
+      "district": "Mayiladuthurai",
+      "seconds": 6.88,
+      "words": 9,
+      "word_errors": 1,
+      "chars": 76,
+      "char_errors": 2
+    },
+    {
+      "row": 161,
+      "district": "Tiruppur",
+      "seconds": 5.15,
+      "words": 10,
+      "word_errors": 8,
+      "chars": 84,
+      "char_errors": 19
+    },
+    {
+      "row": 168,
+      "district": "Coimbatore",
+      "seconds": 6.3,
+      "words": 13,
+      "word_errors": 3,
+      "chars": 94,
+      "char_errors": 4
+    },
+    {
+      "row": 179,
+      "district": "Coimbatore",
+      "seconds": 5.38,
+      "words": 14,
+      "word_errors": 6,
+      "chars": 84,
+      "char_errors": 10
+    },
+    {
+      "row": 185,
+      "district": "Coimbatore",
+      "seconds": 7.7,
+      "words": 20,
+      "word_errors": 11,
+      "chars": 135,
+      "char_errors": 15
+    },
+    {
+      "row": 191,
+      "district": "Nagapattinam",
+      "seconds": 6.11,
+      "words": 15,
+      "word_errors": 5,
+      "chars": 87,
+      "char_errors": 12
+    },
+    {
+      "row": 199,
+      "district": "Krishnagiri",
+      "seconds": 5.02,
+      "words": 8,
+      "word_errors": 1,
+      "chars": 62,
+      "char_errors": 1
+    },
+    {
+      "row": 300,
+      "district": "Salem",
+      "seconds": 8.51,
+      "words": 14,
+      "word_errors": 6,
+      "chars": 90,
+      "char_errors": 13
+    },
+    {
+      "row": 324,
+      "district": "Erode",
+      "seconds": 4.21,
+      "words": 7,
+      "word_errors": 3,
+      "chars": 38,
+      "char_errors": 1
+    },
+    {
+      "row": 325,
+      "district": "Tiruvarur",
+      "seconds": 5.05,
+      "words": 9,
+      "word_errors": 3,
+      "chars": 73,
+      "char_errors": 5
+    },
+    {
+      "row": 326,
+      "district": "Coimbatore",
+      "seconds": 4.48,
+      "words": 6,
+      "word_errors": 2,
+      "chars": 37,
+      "char_errors": 3
+    },
+    {
+      "row": 338,
+      "district": "Mayiladuthurai",
+      "seconds": 4.58,
+      "words": 5,
+      "word_errors": 0,
+      "chars": 47,
+      "char_errors": 0
+    },
+    {
+      "row": 342,
+      "district": "Nagapattinam",
+      "seconds": 7.84,
+      "words": 15,
+      "word_errors": 11,
+      "chars": 114,
+      "char_errors": 25
+    },
+    {
+      "row": 355,
+      "district": "Salem",
+      "seconds": 5.73,
+      "words": 12,
+      "word_errors": 9,
+      "chars": 67,
+      "char_errors": 11
+    },
+    {
+      "row": 357,
+      "district": "Nagapattinam",
+      "seconds": 8.32,
+      "words": 20,
+      "word_errors": 6,
+      "chars": 122,
+      "char_errors": 11
+    },
+    {
+      "row": 408,
+      "district": "Salem",
+      "seconds": 7.84,
+      "words": 22,
+      "word_errors": 12,
+      "chars": 148,
+      "char_errors": 29
+    },
+    {
+      "row": 488,
+      "district": "Tiruppur",
+      "seconds": 5.54,
+      "words": 10,
+      "word_errors": 6,
+      "chars": 77,
+      "char_errors": 15
+    },
+    {
+      "row": 500,
+      "district": "Tiruppur",
+      "seconds": 6.66,
+      "words": 17,
+      "word_errors": 10,
+      "chars": 122,
+      "char_errors": 25
+    },
+    {
+      "row": 513,
+      "district": "Tiruvarur",
+      "seconds": 6.89,
+      "words": 10,
+      "word_errors": 2,
+      "chars": 80,
+      "char_errors": 2
+    },
+    {
+      "row": 516,
+      "district": "Tiruvarur",
+      "seconds": 2.45,
+      "words": 2,
+      "word_errors": 1,
+      "chars": 19,
+      "char_errors": 3
+    },
+    {
+      "row": 523,
+      "district": "Dharmapuri",
+      "seconds": 5.31,
+      "words": 8,
+      "word_errors": 1,
+      "chars": 57,
+      "char_errors": 2
+    },
+    {
+      "row": 598,
+      "district": "Mayiladuthurai",
+      "seconds": 6.55,
+      "words": 10,
+      "word_errors": 6,
+      "chars": 58,
+      "char_errors": 10
+    },
+    {
+      "row": 1058,
+      "district": "Erode",
+      "seconds": 4.96,
+      "words": 9,
+      "word_errors": 0,
+      "chars": 77,
+      "char_errors": 0
+    },
+    {
+      "row": 1073,
+      "district": "Erode",
+      "seconds": 7.97,
+      "words": 15,
+      "word_errors": 2,
+      "chars": 109,
+      "char_errors": 2
+    },
+    {
+      "row": 2056,
+      "district": "Krishnagiri",
+      "seconds": 4.91,
+      "words": 7,
+      "word_errors": 0,
+      "chars": 49,
+      "char_errors": 0
+    }
+  ]
+}

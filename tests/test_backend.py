@@ -146,3 +146,93 @@ def test_concurrent(api):
         r["outcome"] == "accepted" for r in res
     )
     assert len(api.get("/v1/assignments", headers=h).json()["events"]) == 1
+
+
+def test_revoked_assignment(api):
+    from backend.main import orders
+
+    h = auth(api)
+    with db.begin() as c:
+        c.execute(
+            orders.update().where(orders.c.id == 24).values(owner="different-worker")
+        )
+    assert (
+        api.post("/v1/operations", headers=h, json=op()).json()["outcome"] == "rejected"
+    )
+    assert all(
+        o["id"] != 24 for o in api.get("/v1/assignments", headers=h).json()["orders"]
+    )
+    with db.connect() as c:
+        assert (
+            c.scalar(
+                orders.select()
+                .with_only_columns(orders.c.version)
+                .where(orders.c.id == 24)
+            )
+            == 1
+        )
+
+
+def test_delayed_driver_cannot_overwrite_dispatch(api):
+    h = auth(api)
+    admin = auth(api, "admin")
+    queued = op()
+    assert (
+        api.post(
+            "/v1/operations",
+            headers=admin,
+            json={**op(), "action": "deliver", "day": None},
+        ).json()["outcome"]
+        == "accepted"
+    )
+    assert (
+        api.post("/v1/operations", headers=h, json=queued).json()["outcome"]
+        == "conflict"
+    )
+    snapshot = api.get("/v1/assignments", headers=h).json()
+    assert next(r for r in snapshot["orders"] if r["id"] == 24)["status"] == "Delivered"
+
+
+def test_duplicate_confirm_with_new_id(api):
+    h = auth(api)
+    with ThreadPoolExecutor(2) as pool:
+        results = list(
+            pool.map(
+                lambda body: api.post("/v1/operations", headers=h, json=body).json()[
+                    "outcome"
+                ],
+                [op(), op()],
+            )
+        )
+    assert sorted(results) == ["accepted", "conflict"]
+
+
+def test_feedback_has_no_voice_or_transcript(api):
+    h = auth(api)
+    for key in ["audio", "transcript", "recording", "recipient"]:
+        assert (
+            api.post(
+                "/v1/feedback", headers=h, json={"kind": "helpful", key: "redacted"}
+            ).status_code
+            == 422
+        )
+    assert (
+        api.get("/v1/assignments", headers=auth(api, "admin")).json()["feedback"] == {}
+    )
+
+
+def test_expired_and_wrong_audience(api):
+    import jwt
+
+    for expiry, audience in [(1, "route07"), (4102444800, "wrong")]:
+        token = jwt.encode(
+            dict(sub="driver", exp=expiry, aud=audience),
+            os.environ["JWT_SECRET"],
+            algorithm="HS256",
+        )
+        assert (
+            api.get(
+                "/v1/assignments", headers={"Authorization": "Bearer " + token}
+            ).status_code
+            == 401
+        )

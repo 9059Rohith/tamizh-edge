@@ -2,7 +2,11 @@
 
 A Tamil voice assistant for a fictional delivery route in Coimbatore. The Android pilot recognizes short Tamil requests locally, reads back a proposed action, and keeps confirmed requests in Room until a FastAPI server accepts them. A React console displays server state. This is an independent demonstration, with no connection to a live logistics provider.
 
-[Get the Android pilot](https://github.com/9059Rohith/tamizh-edge/releases/tag/v0.1.0) · [Watch the demo](https://github.com/9059Rohith/tamizh-edge/releases/download/v0.1.0/Tamizh-Edge-demo.mp4) · [Validation and known issues](VALIDATION.md) · [Model hashes](models.json) · [Test cases](tests/test_backend.py)
+[Download Compact 0.2](https://github.com/9059Rohith/tamizh-edge/releases/download/v0.2.0/Tamizh-Edge-Compact.apk) · [Test report and gaps](PILOT-02.md) · [Earlier connected demo](https://github.com/9059Rohith/tamizh-edge/releases/download/v0.1.0/Tamizh-Edge-demo.mp4) · [Model hashes](models.json)
+
+**Choose your build.** Compact includes a local Tamil recognizer and 26 offline spoken responses rendered ahead of time. It does not synthesize arbitrary sentences. The full source build also includes neural synthesis and defaults to cached responses on low-memory devices. Both support 64-bit ARM and x86_64, Android 8 or newer. This is a pilot with fictional orders.
+
+<p><img src="docs/screens/releaseHome.png" width="23%" alt="Compact voice screen"> <img src="docs/screens/release24.png" width="23%" alt="Corrected order"> <img src="docs/screens/releasePersist.png" width="23%" alt="Practice route after restart"> <img src="docs/screens/releaseSilent.png" width="23%" alt="Silent microphone handled"></p>
 
 ## Try without a server
 
@@ -14,7 +18,9 @@ Tap **Try Tamil** if you do not speak Tamil. Each option submits a synthetic 16 
 2. Choose **Move #42 to tomorrow**. Check the proposed order and date.
 3. Choose **Correction · #24**. The proposed number should change. No write has occurred.
 4. Choose **Confirm** or **Don’t change it**. Inspect **Sync**. Practice records are kept separate and cleared when connecting.
-5. In **Route**, select an assigned stop to propose an action without voice. **Sync** also offers pre-rendered responses for devices with limited memory.
+5. In **Route**, select an assigned stop to propose an action without voice. **Sync → Reset practice route** restores the original stops. The full build also offers a switch for cached Tamil replies.
+6. Use **Hear again** to replay a response. You can also type a command such as `order 42 naalaiku maathu` or `௪௨ நாளைக்கு மாற்று`. Try `No, 24. Don’t change 42.` while order 42 is awaiting confirmation.
+7. When the app does not understand a phrase, it can offer to remember it for address lookup or counting. This saves a local hash of the normalized words and the selected meaning. A hash of a short phrase may be guessable. Avoid entering sensitive text. Erase these device-wide shortcuts in **Sync → Forget personal phrases**. They cannot authorize a write.
 
 ## Start the dashboard and API
 
@@ -47,10 +53,16 @@ Install JDK 17, Android SDK platform 36 and Android build tools. Set ANDROID_HOM
 ```sh
 python tools/fetch.py
 cd android
-./gradlew testDebugUnitTest assembleDebug
+./gradlew -Pcompact=true testDebugUnitTest assembleDebug
 ```
 
-Windows uses gradlew.bat. The debug APK appears in app/build/outputs/apk/debug. To sign your own release set TE_STORE to a private keystore path, TE_PASS to the store and key password, and use a key named pilot. Use assembleRelease. Keep signing material out of the repository. APK signing protects this version's bundled model pack. There is no remote hot swap of model code.
+Omit `-Pcompact=true` to build the full neural version. The download step obtains both model sets. Compact excludes the synthesis graphs and their runtime when packaging. Windows uses gradlew.bat. The debug APK appears in app/build/outputs/apk/debug. To sign your own release set TE_STORE to a private keystore path, TE_PASS to the store and key password, and use a key named pilot. Use assembleRelease. Keep signing material out of the repository. APK signing protects this version's bundled model pack. There is no remote hot swap of model code.
+
+## Reproduce the v0.2 checks
+
+- `python tools/evaluate_tamil.py` downloads public samples for an exploratory CPU audit. It writes only row numbers and aggregate scoring metadata to speech-audit.json. Dataset availability affects selection. Do not treat this training-split audit as an independent benchmark.
+- `python tools/noise_check.py` regenerates synthetic ASR transcript fixtures at four noise levels. Both scripts require the downloaded model assets and tools/requirements.txt.
+- `python tools/android_smoke.py` exercises an isolated Android emulator named TamizhEdgeQA. Use a disposable unlinked AVD, a clean practice route and a 720 × 1520 viewport at 256 dpi. Set ANDROID_SERIAL to its emulator serial, EDGE_DISPOSABLE_AVD=1, and EDGE_QA_DIR to a local directory containing Tamizh-Edge-Compact.apk. The script installs the APK, changes emulator connectivity, exercises the practice orders and saves screenshots there. Do not use personal data.
 
 ## Tests and experiments
 
@@ -61,11 +73,10 @@ Windows uses gradlew.bat. The debug APK appears in app/build/outputs/apk/debug. 
 
 ## What is implemented
 
-The ASR path uses [Indic-Lekhan](https://huggingface.co/Henil1/indic-lekhan), a streaming INT8 transducer with a Tamil joiner. The speech renderer uses [Indic Tiny TTS Tamil](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil) with a local Tamil character encoder, duration expansion, four flow steps and inverse FFT overlap-add. The constrained response set also has cached speech. For provenance and licenses see [credits](android/app/src/main/assets/CREDITS.txt), [model terms](android/app/src/main/assets/tts-LICENSE.md) and [runtime notices](android/app/src/main/assets/third-party.txt).
+The ASR path uses [Indic-Lekhan](https://huggingface.co/Henil1/indic-lekhan), a streaming INT8 transducer with a Tamil joiner. The full speech renderer uses [Indic Tiny TTS Tamil](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil) with a local Tamil character encoder, duration expansion, four flow steps and inverse FFT overlap-add. The constrained response set also has cached speech. For provenance and licenses see [credits](android/app/src/main/assets/CREDITS.txt), [model terms](android/app/src/main/assets/tts-LICENSE.md) and [runtime notices](android/app/src/main/assets/third-party.txt).
 
 The policy uses a small reviewed-in-code list of variants and a state machine. The responses are Tamil with English text glosses. Named orders and places are limited to the demo route. There is no trained regional classifier, voice cloning, automatic dialect impersonation or general-purpose language model. Real field audio, independent native reviewers in India and Sri Lanka, mobile thermal and battery measurements and production security review are still required. Do not use for real deliveries.
 
 ## Operating boundaries
 
 One pilot supervisor and one driver share a fixed route. Server credentials are environment variables, and access tokens expire after 12 hours. Android stores the token in app-private preferences with backup disabled. Use managed accounts, keystore-backed secrets, audited retention and revocation, production migrations, monitoring, backups and TLS before any real customer use. The API does not accept recordings. Activity and feedback counters cover server submissions, not speech accuracy. Timings in the app measure local reply preparation and sampled PSS, not end-to-end acoustic latency or peak RAM.
-
