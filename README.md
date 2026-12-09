@@ -2,7 +2,7 @@
 
 A Tamil voice assistant for a fictional delivery route in Coimbatore. The Android pilot recognizes short Tamil requests locally, reads back a proposed action, and keeps confirmed requests in Room until a FastAPI server accepts them. A React console displays server state. This is an independent demonstration, with no connection to a live logistics provider.
 
-[Get the Android pilot](https://github.com/9059Rohith/tamizh-edge/releases/tag/v0.1.0) · [Model hashes](models.json) · [Test cases](tests/test_backend.py)
+[Get the Android pilot](https://github.com/9059Rohith/tamizh-edge/releases/tag/v0.1.0) · [Watch the demo](https://github.com/9059Rohith/tamizh-edge/releases/download/v0.1.0/Tamizh-Edge-demo.mp4) · [Validation and known issues](VALIDATION.md) · [Model hashes](models.json) · [Test cases](tests/test_backend.py)
 
 ## Try without a server
 
@@ -68,3 +68,4 @@ The policy uses a small reviewed-in-code list of variants and a state machine. T
 ## Operating boundaries
 
 One pilot supervisor and one driver share a fixed route. Server credentials are environment variables, and access tokens expire after 12 hours. Android stores the token in app-private preferences with backup disabled. Use managed accounts, keystore-backed secrets, audited retention and revocation, production migrations, monitoring, backups and TLS before any real customer use. The API does not accept recordings. Activity and feedback counters cover server submissions, not speech accuracy. Timings in the app measure local reply preparation and sampled PSS, not end-to-end acoustic latency or peak RAM.
+
