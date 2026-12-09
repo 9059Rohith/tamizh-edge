@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?generate .env first}
+      POSTGRES_DB: edge
+      POSTGRES_USER: edge
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edge -d edge"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+  dispatch:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://edge:${POSTGRES_PASSWORD}@postgres/edge
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?required}
+      DRIVER_PASSWORD: ${DRIVER_PASSWORD:?required}
+      JWT_SECRET: ${JWT_SECRET:?required}
+    ports:
+      - "127.0.0.1:18765:18765"
+volumes:
+  database:

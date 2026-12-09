@@ -1,0 +1,5 @@
+numpy>=1.26
+scipy
+onnxruntime==1.28.0
+sherpa-onnx==2.0.3
+soundfile

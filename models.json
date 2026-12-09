@@ -1,0 +1,48 @@
+{
+  "version": "0.1.0",
+  "graphBytes": 119441964,
+  "files": [
+    {
+      "path": "android/app/src/main/assets/decoder.int8.onnx",
+      "url": "https://huggingface.co/Henil1/indic-lekhan/resolve/d13a34654cf84f5db266d3e36737f9f22e1183f4/320ms/decoder.int8.onnx",
+      "sha256": "ffd6830adb9da04c91dfea514a8a5b546ee55dd3b0d61e82cb61ed1966db4100",
+      "bytes": 1052689
+    },
+    {
+      "path": "android/app/src/main/assets/encoder.int8.onnx",
+      "url": "https://huggingface.co/Henil1/indic-lekhan/resolve/d13a34654cf84f5db266d3e36737f9f22e1183f4/320ms/encoder.int8.onnx",
+      "sha256": "b164c1c0a413e48fa20caaefb723295f443e339f220174628765a931dacc89d9",
+      "bytes": 26601373
+    },
+    {
+      "path": "android/app/src/main/assets/joiner-ta.int8.onnx",
+      "url": "https://huggingface.co/Henil1/indic-lekhan/resolve/d13a34654cf84f5db266d3e36737f9f22e1183f4/320ms/joiner-ta.int8.onnx",
+      "sha256": "0fe28d93c5496454aa84a787d0fca8360c543fb969cc24e2448a3c8dbb294275",
+      "bytes": 781479
+    },
+    {
+      "path": "android/app/src/main/assets/flow_decoder.onnx",
+      "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil/resolve/17681b67fe591d4594a9d2da2efe116ce49575fd/onnx/flow_decoder.onnx",
+      "sha256": "0cd773b1069dae3a79b9925026a9529a2bb2c4277f219ff76d469a7fcab1eabe",
+      "bytes": 19169253
+    },
+    {
+      "path": "android/app/src/main/assets/text_encoder.onnx",
+      "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil/resolve/17681b67fe591d4594a9d2da2efe116ce49575fd/onnx/text_encoder.onnx",
+      "sha256": "913df02b6f584c6725ee74c955d7c55544ae5aab62bf66e3f8eb422612f41b67",
+      "bytes": 17687134
+    },
+    {
+      "path": "android/app/src/main/assets/vocoder.onnx",
+      "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil/resolve/17681b67fe591d4594a9d2da2efe116ce49575fd/onnx/vocoder.onnx",
+      "sha256": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+      "bytes": 54150036
+    },
+    {
+      "path": "android/app/libs/sherpa.aar",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-static-link-onnxruntime-2.0.3.aar",
+      "bytes": 39999115,
+      "sha256": "7744a3a8f08f017d59c2d8ed8d9b700345561f5abe9f4e06dc6eaef3a0b977b4"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+Tamizh Edge • Pilot 0.1.0
+Offline recognition: Henil1, Indic-Lekhan, 320 ms Tamil INT8 graphs and tokens (unmodified). CC BY 4.0. https://huggingface.co/Henil1/indic-lekhan
+Training data acknowledged by the author: AI4Bharat IndicVoices, Kathbath (IndicSUPERB) and Shrutilipi. https://huggingface.co/ai4bharat
+Speech synthesis: Sulabh Katiyar, Indic Tiny TTS Tamil, CC BY 4.0 acoustic model. https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil
+Rasa by Praveen Srinivasa Varadhan, Ashwin Sankar, Giri Raju and Mitesh M. Khapra, INTERSPEECH 2024. https://huggingface.co/datasets/ai4bharat/Rasa
+Unmodified ONNX graphs. Tamil prompts and practice clips were synthesized with this voice model. Examples are synthetic test inputs, not field recordings. Vocos by Hubert Siuzdak, MIT.
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Runtime: sherpa-onnx 2.0.3 (Apache 2.0), ONNX Runtime 1.22 (MIT), AndroidX and Kotlin. See third-party.txt and tts-LICENSE.md. No endorsement implied.

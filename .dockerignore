@@ -1,0 +1,9 @@
+*
+!web/
+!web/**
+web/node_modules
+web/dist
+!backend/
+!backend/**
+backend/__pycache__
+!models.json
