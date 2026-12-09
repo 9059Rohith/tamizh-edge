@@ -47,7 +47,7 @@ fun canonical(raw:String):String {
     val text=Normalizer.normalize(raw,Normalizer.Form.NFC).lowercase()
         .map { if(it in '௦'..'௯') '0'+(it-'௦') else it }.joinToString("")
         .replace(Regex("[?!.,#;:’]+")," ").replace(Regex("\\s+")," ").trim()
-    return text.split(" ").joinToString(" "){vocabulary[it]?:it}
+    return text.split(" ").joinToString(" "){vocabulary[it]?:regionalWord(it)}
 }
 // Only unsupported, read-only phrases may be personalized. Never bind a write or a confirmation.
 fun aliasKey(input:String):String? {
@@ -82,7 +82,7 @@ fun decide(input:String,stops:List<Stop>,old:Proposal?,now:Long=System.currentTi
             return decide(replacement,stops,proposal,now,today)
         }
     }
-    if(has("not","never","dont","don t","no delivery","மாட்டேன்","மாத்தாத","வேண்டா","வேணா","பண்ணாத","மாற்றாத","செய்யாத","ரத்து","cancel","don't","do not","never","stop","இல்லை வேண்டாம்")||text in listOf("no","இல்லை","வேணாம்"))return cancelled
+    if(has("வேண்டாம்","வேணாம்","வேண்டாங்க","செய்யவேண்டாம்","பண்ணவேணாம்","வேண்டாமுங்க","maathavenam","venam","not","never","dont","don t","no delivery","மாட்டேன்","மாத்தாத","வேண்டா","வேணா","பண்ணாத","மாற்றாத","செய்யாத","ரத்து","cancel","don't","do not","never","stop","இல்லை வேண்டாம்")||text in listOf("no","இல்லை","வேணாம்"))return cancelled
     if(text in listOf("ஆம்","சரி","உறுதி செய்","ஆம் உறுதி செய்","confirm","yes","ok")){
         if(proposal==null || stops.none{it.id==proposal.id && it.version==proposal.version && it.status=="Assigned"})return cancelled
         return saved.copy(proposal=proposal,save=true)

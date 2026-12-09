@@ -24,7 +24,7 @@ for n, place in zip(
     )
 d = ASSETS / "prompts"
 d.mkdir(exist_ok=True)
-mapping = {}
+mapping = json.loads((d / "index.json").read_text(encoding="utf8")) if (d / "index.json").exists() else {}
 for j, text in enumerate(phrases):
     sample = voice.speak(text)
     assert np.isfinite(sample).all() and np.max(abs(sample)) > 0.01

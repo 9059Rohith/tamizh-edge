@@ -2,17 +2,21 @@
 
 A Tamil voice assistant for a fictional delivery route in Coimbatore. The Android pilot recognizes short Tamil requests locally, reads back a proposed action, and keeps confirmed requests in Room until a FastAPI server accepts them. A React console displays server state. This is an independent demonstration, with no connection to a live logistics provider.
 
-[Download Compact 0.2](https://github.com/9059Rohith/tamizh-edge/releases/download/v0.2.0/Tamizh-Edge-Compact.apk) · [Test report and gaps](PILOT-02.md) · [Earlier connected demo](https://github.com/9059Rohith/tamizh-edge/releases/download/v0.1.0/Tamizh-Edge-demo.mp4) · [Model hashes](models.json)
+[Compact APK](https://github.com/9059Rohith/tamizh-edge/releases/download/v0.3.0/Tamizh-Edge-Compact-03.apk) · [Neural APK](https://github.com/9059Rohith/tamizh-edge/releases/download/v0.3.0/Tamizh-Edge-Neural-03.apk) · [Watch the demo](https://github.com/9059Rohith/tamizh-edge/releases/download/v0.3.0/Tamizh-Edge-Demo-03.mp4) · [0.3 tests and limitations](PILOT-03.md) · [Model hashes](models.json)
 
-**Choose your build.** Compact includes a local Tamil recognizer and 26 offline spoken responses rendered ahead of time. It does not synthesize arbitrary sentences. The full source build also includes neural synthesis and defaults to cached responses on low-memory devices. Both support 64-bit ARM and x86_64, Android 8 or newer. This is a pilot with fictional orders.
+**Choose one build.** Compact includes local recognition and 83 offline Tamil responses. Neural adds live synthesis. Both install on Android 8+ with ARM64 or x86_64. Low-memory devices default to cached speech. The Neural package has an override under **Speech options**.
+
+**Try a conversation in airplane mode.** Start with **Try Tamil → Regional → Coimbatore**, then open **Chat** in the same picker for **Who is it for?**, **What time?** and **After that?**. Use **Speech options** to choose wording. All examples are synthetic. Regional labels describe prompts for evaluation. The recognizer does not identify a speaker’s district or reproduce their accent.
+
+### Earlier 0.2 screenshots
 
 <p><img src="docs/screens/releaseHome.png" width="23%" alt="Compact voice screen"> <img src="docs/screens/release24.png" width="23%" alt="Corrected order"> <img src="docs/screens/releasePersist.png" width="23%" alt="Practice route after restart"> <img src="docs/screens/releaseSilent.png" width="23%" alt="Silent microphone handled"></p>
 
 ## Try without a server
 
-Install the signed APK on Android 8+ with an arm64-v8a or x86_64 runtime. Allow the microphone only to speak. Practice mode uses five fictional records and never uploads practice operations. Tap the microphone, speak and tap again to stop. Keyboard input also accepts short English commands. No English speech model is bundled.
+Install the signed APK on Android 8+ with an arm64-v8a or x86_64 runtime. Allow the microphone only to speak. Practice mode uses five fictional records and never uploads practice operations. Tap the microphone, speak and pause or tap again to stop. Keyboard input also accepts short English commands. No English speech model is bundled.
 
-Tap **Try Tamil** if you do not speak Tamil. Each option submits a synthetic 16 kHz recording to the actual recognition model. It does not inject a transcript. Wait until the microphone returns to idle before starting another turn.
+Tap **Try Tamil** if you do not speak Tamil. Each option plays and recognizes a synthetic 16 kHz recording to the actual recognition model. It does not inject a transcript. Wait until the microphone returns to idle before starting another turn.
 
 1. Choose **Next address**, then **How many remain?**
 2. Choose **Move #42 to tomorrow**. Check the proposed order and date.

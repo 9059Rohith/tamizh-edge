@@ -31,6 +31,7 @@ class Ears(private val context: Context) {
                 val raw=context.assets.open("examples/clip$example.wav").use{it.readBytes()}
                 val pcm=ShortArray((raw.size-44)/2)
                 ByteBuffer.wrap(raw,44,raw.size-44).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(pcm)
+                play(pcm,16000)
                 send(pcm,pcm.size)
             }else{
                 val input=AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION,16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,
@@ -39,10 +40,12 @@ class Ears(private val context: Context) {
                     input.startRecording()
                     started()
                     val buf=ShortArray(1600)
+                    val endpoint=PauseDetector()
                     while(listening && total<192000){
                         val n=input.read(buf,0,buf.size)
                         check(n>0)
                         send(buf,n)
+                        if(endpoint.accept(buf,n))break
                     }
                 }finally{input.release();listening=false}
             }
@@ -55,13 +58,13 @@ class Ears(private val context: Context) {
     }
 }
 
-fun play(samples:ShortArray){
+fun play(samples:ShortArray,rate:Int=24000,stop:()->Boolean={false}){
         val track=AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).setUsage(AudioAttributes.USAGE_MEDIA).build())
-            .setAudioFormat(AudioFormat.Builder().setSampleRate(24000).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+            .setAudioFormat(AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
             .setBufferSizeInBytes(samples.size*2).setTransferMode(AudioTrack.MODE_STATIC).build()
         try{
             check(track.write(samples,0,samples.size)==samples.size)
             track.play()
-            repeat(samples.size/480+25){ if(track.playbackHeadPosition>=samples.size)return; Thread.sleep(20) }
+            repeat(samples.size/(rate/50)+25){ if(stop() || track.playbackHeadPosition>=samples.size)return; Thread.sleep(20) }
         }finally{track.release()}
     }

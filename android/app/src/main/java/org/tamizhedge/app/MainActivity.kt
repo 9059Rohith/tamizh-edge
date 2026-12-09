@@ -58,7 +58,42 @@ class MainActivity:ComponentActivity(){
     private var lite by mutableStateOf(true)
     private var ready by mutableStateOf(false)
     private var refreshJob:Job?=null
-    private var interrupted=false
+    @Volatile private var interrupted=false
+    private var focus:Focus?=null
+    private val styles=listOf("Standard","Conversational","Respectful")
+    private var style by mutableIntStateOf(0)
+    private var showSpeech by mutableStateOf(false)
+    private val dialogue by lazy { JSONObject(assets.open("dialogue.json").bufferedReader().use{it.readText()}) }
+    private fun chooseStyle(id:Int){
+        style=id
+        getSharedPreferences("voice",MODE_PRIVATE).edit().putInt("style",id).apply()
+    }
+    @Composable private fun SamplePicker(){
+        var section by remember { mutableIntStateOf(0) }
+        val rows=when(section){
+            0 -> examples.mapIndexed { i,s -> i to s }
+            1 -> listOf(6 to "Coimbatore · Where next?",7 to "Madurai · How many?",8 to "Chennai · Where next?",
+                22 to "Kanyakumari · Where next?",18 to "Nellai · Where next?",11 to "Jaffna · Where next?",
+                12 to "Batticaloa · How many?",19 to "Polite request",25 to "Count, please")
+            else -> listOf(16 to "Hello",17 to "Help",0 to "Find next stop",14 to "Who is it for?",15 to "What time?",13 to "After that?")
+        }
+        AlertDialog(onDismissRequest={samples=false},title={Text("Try Tamil")},text={
+            Column{
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+                    listOf("Route","Regional","Chat").forEachIndexed { i,t ->
+                        TextButton({section=i}){Text(t,color=if(section==i)lime else muted)}
+                    }
+                }
+                Text(if(section==1)"Regional wording prompts for testing. Synthetic voice, not recorded accents." else "Listen to a synthetic request, then hear the offline reply.",fontSize=13.sp,lineHeight=18.sp,color=muted)
+                Column(Modifier.heightIn(max=340.dp).verticalScroll(rememberScrollState(section))){
+                    rows.forEach { (id,label) ->
+                        Text(label,modifier=Modifier.fillMaxWidth().clickable(enabled=busy.isEmpty()){turn(clip=id)}.padding(vertical=13.dp),fontSize=15.sp)
+                        HorizontalDivider(color=stroke)
+                    }
+                }
+            }
+        },confirmButton={TextButton({samples=false}){Text("Close")}})
+    }
     private val phrases by lazy { getSharedPreferences("local_read_only_phrases",MODE_PRIVATE) }
     private var teachable by mutableStateOf(false)
     private fun teach(action:String) {
@@ -80,6 +115,7 @@ class MainActivity:ComponentActivity(){
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(0xff0f1424.toInt())
         )
+        style=getSharedPreferences("voice",MODE_PRIVATE).getInt("style",0).coerceIn(0,2)
         val am=getSystemService(android.app.ActivityManager::class.java)
         lite=BuildConfig.COMPACT || am.isLowRamDevice || android.app.ActivityManager.MemoryInfo().also{am.getMemoryInfo(it)}.totalMem<4200L*1024*1024
 
@@ -125,7 +161,7 @@ class MainActivity:ComponentActivity(){
     override fun onStop(){
         refreshJob?.cancel()
 
-        interrupted=true; ears.listening=false
+        interrupted=true; ears.listening=false;focus=null
         reply=null
         super.onStop()
     }
@@ -137,7 +173,7 @@ class MainActivity:ComponentActivity(){
         if(busy!="")return
         lifecycleScope.launch{
             busy="Syncing";message=""
-            try{withContext(Dispatchers.IO){job()};refresh();message="Updated successfully";reply=null}
+            try{withContext(Dispatchers.IO){job()};refresh();message="Updated successfully";reply=null;focus=null}
             catch(e:Exception){message=e.message?.take(100)?:"Could not connect"}
             finally{busy=""}
         }
@@ -169,11 +205,15 @@ class MainActivity:ComponentActivity(){
                 if(interrupted)return@launch
                 val decoded=System.nanoTime()
                 heard=input.ifBlank{"No speech detected"}
-                val plain=if(isReplay(input))replay(previous,System.currentTimeMillis(),routeToday()) else decide(input,stops,old)
+                var result=converse(input,stops,previous,focus)
+                val plain=result.answer
                 val key=if(plain==unsure && old==null)aliasKey(input) else null
                 val learned=key?.let{phrases.getString(it,null)}
                 teachable=key!=null && learned==null
-                var answer=if(learned=="next" || learned=="count")decide(learned,stops,null) else plain
+                if(learned=="next" || learned=="count")result=converse(checkNotNull(learned),stops,null,null)
+                focus=result.focus
+                val choices=result.key?.let{dialogue.getJSONArray(it)}
+                var answer=if(choices==null)result.answer else result.answer.copy(ta=choices.getString(if(choices.length()==1)0 else style))
                 if(answer.save){
                     try {
                         withContext(Dispatchers.IO){store.save(checkNotNull(answer.proposal))}
@@ -199,7 +239,7 @@ class MainActivity:ComponentActivity(){
                 metrics="$mode · ${(decoded-start)/1000000} + ${elapsed} ms · $mem MiB PSS"
                 Log.i("Tamizh","source=${if(clip!=null)"fixture-$clip" else if(typed!=null)"keyboard" else "mic"} inputMs=${(decoded-start)/1000000} replyMs=$elapsed samples=${pcm.size} pssMiB=$mem mode=$mode")
                 busy="Speaking"
-                withContext(Dispatchers.IO){play(pcm)}
+                withContext(Dispatchers.IO){play(pcm){interrupted}}
             }catch(e:Exception){
                 Log.e("Tamizh","Turn failed",e)
                 reply=null;message="Could not finish. Check Sync before retrying."
@@ -258,7 +298,14 @@ class MainActivity:ComponentActivity(){
                         TextButton({teach("count")}){Text("Remaining count")}
                     }
                 }
-                if(a.proposal==null && !teachable)TextButton({turn("repeat")},enabled=busy==""){Text("Hear again")}
+                if(a.proposal==null && !teachable)Row{
+                    TextButton({turn("repeat")},enabled=busy==""){Text("Hear again")}
+                    if(focus!=null){
+                        TextButton({turn("who")},enabled=busy==""){Text("Who?")}
+                        TextButton({turn("time")},enabled=busy==""){Text("When?")}
+                        TextButton({turn("after that")},enabled=busy==""){Text("Then?")}
+                    }
+                }
                 if(a.proposal!=null)Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
                     Button(enabled=busy.isEmpty(),onClick={turn("confirm")}){Text("Confirm")}
                     OutlinedButton(enabled=busy.isEmpty(),onClick={turn("cancel")}){Text("Cancel")}
@@ -273,12 +320,26 @@ class MainActivity:ComponentActivity(){
             var draft by remember{mutableStateOf("")}
             OutlinedTextField(draft,{draft=it},label={Text("Tamil or English command")},singleLine=true,trailingIcon={IconButton({turn(draft)},enabled=busy==""&&draft.isNotBlank()){Icon(Glyph.Send,"Send")}},modifier=Modifier.fillMaxWidth().padding(top=8.dp))
         }
-        if(samples){
-            Text("Synthetic Tamil audio · runs through local ASR",fontSize=12.sp,color=muted,modifier=Modifier.padding(vertical=8.dp))
-            examples.chunked(2).forEachIndexed{i,labels->Row(Modifier.padding(bottom=5.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                labels.forEachIndexed{j,l->Text(l,fontSize=13.sp,lineHeight=17.sp,modifier=Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).background(surface).clickable(enabled=busy==""){turn(clip=i*2+j)}.padding(10.dp))}
-            }}
+        TextButton({showSpeech=true},enabled=busy.isEmpty(),modifier=Modifier.fillMaxWidth()){
+            Text("Speech options  ·  "+styles[style],fontSize=13.sp)
         }
+        if(showSpeech)AlertDialog(onDismissRequest={showSpeech=false},
+            title={Text("Tamil replies")},text={
+                Column(Modifier.verticalScroll(rememberScrollState())){
+                    Text("Choose wording, independent of accent. All varieties share one Tamil voice.",color=muted)
+                    styles.forEachIndexed { i,label ->
+                        Row(Modifier.fillMaxWidth().clickable{chooseStyle(i)},verticalAlignment=Alignment.CenterVertically){
+                            RadioButton(style==i,{chooseStyle(i)})
+                            Column{Text(label);Text(listOf("சொல்லுங்கள்","சொல்லுங்க","சொல்லுங்கோ")[i],color=lime)}
+                        }
+                    }
+                    if(!BuildConfig.COMPACT) Row(verticalAlignment=Alignment.CenterVertically){
+                        Text("Live neural voice",Modifier.weight(1f));Switch(!lite,{lite=!it})
+                    }
+                    Text("Pauses end a turn automatically. Tap the mic to stop earlier.",color=muted,fontSize=13.sp)
+                }
+            },confirmButton={TextButton({showSpeech=false}){Text("Done")}})
+        if(samples)SamplePicker()
         val next=stops.sortedBy{it.window}.firstOrNull{it.status=="Assigned" && (it.day.isEmpty()||it.day<=routeToday().toString())}
         Spacer(Modifier.height(18.dp))
         if(next!=null)StopCard(next,true){tab=1}
