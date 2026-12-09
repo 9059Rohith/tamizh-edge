@@ -17,6 +17,22 @@ Turn on airplane mode. Open **Try Tamil** for each request. The app plays the se
 | Route • Correction, #24 | A question about #24 | Revise a pending action |
 | Route • Don’t change it | No change | Cancel safely |
 
+## Release evidence • 9 December 2026
+
+The two signed Android APKs passed release builds and 26 JVM tests each. Both packages passed archive checks for 26 sample WAV files, 83 cached replies and their included ONNX hashes. The test suite covered 20 new synthetic transcripts, contextual references, expired references, changed recipient data, negative commands, pause detection, old policy tests and 24 clean/noisy conditions. On the six original requests, the intended outcome was returned on 6/6 clean, 4/6 at 20 dB, 4/6 at 10 dB and 3/6 at 5 dB. These small white-noise tests are regression checks only.
+
+The FastAPI suite passed 17 tests on SQLite and the same 17 on PostgreSQL. The React production build and browser checks covered sign-in, filters, order details, models, mobile overflow and sign-out. A Starlette test client deprecation warning remains.
+
+### Installed Android 15 emulator tests
+
+Compact passed all 12 new UI scenarios in airplane mode. Seven regional prompts covered Coimbatore, Madurai, Chennai, Kanyakumari, Nellai, Jaffna and Batticaloa. Five other cases covered recipient, time, next-in-sequence, greeting and help. The first sample measured 22,184 ms on the input path, including model initialization, playback and recognition. Subsequent requests varied substantially. This number is neither a handset result nor pure ASR latency.
+
+Neural upgraded Compact, preserving the chosen wording. One heavily loaded launch after installation produced an Android input-dispatch timeout. A separate UI automation helper timed out as well. The app reached the route marker at 18,773 ms on that launch. A fresh process then reached it in 1,854 ms. With live synthesis explicitly selected, a Jaffna-wording location request and a time follow-up produced Neural mode with 2,812 and 6,942 ms of reply preparation respectively. The two sampled PSS values were 253 and 264 MiB. They are snapshots, not peak memory. Keep cached speech on low-memory phones until measured on hardware.
+
+<p><img src="docs/screens/v3Kongu.png" width="23%" alt="Tamil location result"> <img src="docs/screens/v3Time.png" width="23%" alt="Follow-up on time"> <img src="docs/screens/v3After.png" width="23%" alt="Next recipient"> <img src="docs/screens/v3NeuralTime.png" width="23%" alt="Live synthesis timing"></p>
+
+[Recorded demonstration](https://github.com/9059Rohith/tamizh-edge/releases/download/v0.3.0/Tamizh-Edge-Demo-03.mp4) uses four screen recordings. The exact bundled speech clips were synchronized to the visible states. Waiting periods were shortened, so measure latency from the app logs. Video checks covered decoding, duration, four request windows, four reply windows and visual inspection.
+
 ## Engineering scope
 
 The frontend records mono PCM at 16 kHz. A streaming INT8 transducer produces Tamil text. An adaptive energy threshold can end capture after at least 300 ms of detected speech and 900 ms of trailing quiet. The 12-second maximum and tap-to-stop remain available. Continuous noise can defeat this heuristic. It is separate from the sample player.
