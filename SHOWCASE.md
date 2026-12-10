@@ -10,3 +10,9 @@ This Android 0.4 showcase uses the cream, evergreen and pastel surfaces of the V
 4. For a write, expand an assigned order on the Route tab and choose Move to tomorrow. A proposal appears on the Voice tab. Cancel or confirm explicitly. The Sync tab shows the local activity and connectivity state.
 
 The slide deck links the original model cards and the [speech validation report](PILOT-03.md). The regional examples use one synthetic input voice. District classification, native-speaker slang accuracy and physical low-end handset performance remain open validation questions.
+
+## Release checks
+
+Both signed 0.4 APKs installed on an Android 15 emulator. In airplane mode Compact answered the Coimbatore stop query, retained the order for the time question and counted the remaining stops from the Madurai prompt. The local Compact reply preparation took 253, 35 and 120 ms respectively. Sampled process PSS at turn completion was 133–137 MiB. The Neural edition also recognized the Jaffna wording sample and synthesized a respectful Tamil reply locally in 2,853 ms, with 253 MiB sampled PSS. These are individual emulator observations. They do not establish peak memory, handset latency or dialect accuracy.
+
+Release checks also exercised the route-change confirmation and cancellation, route and sync screens, both release unit-test configurations, backend tests, and the supervisor console login, filtering and logout. The screen gallery includes captures of both editions and the console. The 22-second captioned film combines the three Compact screen recordings with the input and reply audio for each turn. Waiting periods have been shortened.
