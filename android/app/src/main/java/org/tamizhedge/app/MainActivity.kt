@@ -18,6 +18,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -30,14 +32,18 @@ import org.json.JSONObject
 import java.nio.*
 import kotlin.math.*
 
-val lime=Color(0xffbeff2d)
-val bg=Color(0xff080c19)
-val surface=Color(0xff151b2d)
-val stroke=Color(0xff374057)
-val muted=Color(0xffadb7cd)
-val white=Color(0xfff6f8ff)
-val amber=Color(0xffffcd69)
-val rounded=RoundedCornerShape(18.dp)
+val pine=Color(0xff14634f)
+val mint=Color(0xffd9f1e4)
+val peach=Color(0xffffe4ca)
+val lilac=Color(0xffe9e4ff)
+val gold=Color(0xffffebaf)
+val bg=Color(0xfffffbf2)
+val surface=Color.White
+val stroke=Color(0xffcfdfd4)
+val muted=Color(0xff465f59)
+val ink=Color(0xff173f38)
+val amber=Color(0xff845319)
+val rounded=RoundedCornerShape(26.dp)
 val examples=listOf("Next address","How many remain?","Move #42 to tomorrow","Correction · #24","Confirm","Don’t change it")
 class MainActivity:ComponentActivity(){
     private val store by lazy{Store.get(this)}
@@ -81,7 +87,7 @@ class MainActivity:ComponentActivity(){
             Column{
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
                     listOf("Route","Regional","Chat").forEachIndexed { i,t ->
-                        TextButton({section=i}){Text(t,color=if(section==i)lime else muted)}
+                        TextButton({section=i}){Text(t,color=if(section==i)pine else muted)}
                     }
                 }
                 Text(if(section==1)"Regional wording prompts for testing. Synthetic voice, not recorded accents." else "Listen to a synthetic request, then hear the offline reply.",fontSize=13.sp,lineHeight=18.sp,color=muted)
@@ -112,8 +118,8 @@ class MainActivity:ComponentActivity(){
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(0xff0f1424.toInt())
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.WHITE, android.graphics.Color.WHITE)
         )
         style=getSharedPreferences("voice",MODE_PRIVATE).getInt("style",0).coerceIn(0,2)
         val am=getSystemService(android.app.ActivityManager::class.java)
@@ -121,7 +127,7 @@ class MainActivity:ComponentActivity(){
 
         // Let the window receive focus before Compose measures the route on cold starts.
         val splash=android.widget.ImageView(this).apply{
-            setBackgroundColor(0xff080c19.toInt())
+            setBackgroundColor(0xfffffbf2.toInt())
             setImageResource(R.drawable.logo)
             scaleType=android.widget.ImageView.ScaleType.CENTER
             contentDescription="Opening Tamizh Edge"
@@ -137,8 +143,8 @@ class MainActivity:ComponentActivity(){
     private fun mountScreen(){
         if(mounted || isDestroyed || isFinishing)return
         mounted=true
-        setContent{MaterialTheme(colorScheme=darkColorScheme(primary=lime,background=bg,surface=surface,onSurface=white,onPrimary=bg)){
-            Surface(Modifier.fillMaxSize(),color=bg,contentColor=white){ Screen() }
+        setContent{MaterialTheme(colorScheme=lightColorScheme(primary=pine,background=bg,surface=surface,onSurface=ink,onPrimary=Color.White,secondary=pine,primaryContainer=mint,onPrimaryContainer=ink,secondaryContainer=lilac,onSecondaryContainer=ink,surfaceContainerHigh=bg,onSurfaceVariant=muted,outline=muted)){
+            Surface(Modifier.fillMaxSize(),color=bg,contentColor=ink){ Screen() }
             if(ready && !drawn)LaunchedEffect(Unit){
                 withFrameNanos { }
                 drawn=true
@@ -250,27 +256,40 @@ class MainActivity:ComponentActivity(){
         Column(Modifier.fillMaxSize().background(bg).safeDrawingPadding()){
             Row(Modifier.fillMaxWidth().padding(20.dp,14.dp),verticalAlignment=Alignment.CenterVertically){
                 Bars()
-                Text("Tamizh Edge",fontSize=21.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=9.dp).weight(1f))
-                Box(Modifier.size(8.dp).background(if(linked)lime else amber,CircleShape))
+                Text("Tamizh Edge",fontSize=25.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=9.dp).weight(1f))
+                Box(Modifier.size(8.dp).background(if(linked)pine else amber,CircleShape))
                 Text(if(linked)"Connected account" else "Offline demo",fontSize=12.sp,color=muted,modifier=Modifier.padding(start=6.dp))
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState(tab)).padding(horizontal=20.dp)){
                 Spacer(Modifier.height(10.dp))
-                Text(listOf("Voice dispatch","Route 07","Sync center")[tab],fontSize=29.sp,fontWeight=FontWeight.Bold,letterSpacing=(-.9).sp)
-                Text(if(tab==0)"Route 07  ·  Coimbatore" else if(tab==1)"Coimbatore  ·  ${stops.size} stops" else "Changes stay on this phone until accepted.",color=muted,fontSize=15.sp,modifier=Modifier.padding(top=3.dp))
+                Row(
+                    Modifier.fillMaxWidth().clip(rounded).background(listOf(mint, peach, lilac)[tab]).padding(18.dp),
+                    verticalAlignment=Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(listOf("வணக்கம்", "இன்றைய பயணம்", "செயல்பாடுகள்")[tab],
+                            color=pine, fontWeight=FontWeight.Bold, fontSize=16.sp)
+                        Text(listOf("Voice dispatch","Route 07","Sync center")[tab],
+                            fontSize=28.sp, lineHeight=33.sp, fontWeight=FontWeight.ExtraBold)
+                        Text(if(tab==0) "Route 07  ·  Coimbatore" else if(tab==1) "Coimbatore  ·  ${stops.size} stops"
+                             else "Review changes on this phone.", color=muted, fontSize=14.sp)
+                    }
+                    Image(painterResource(R.drawable.pippin_garden), null,
+                        Modifier.size(if(tab==0) 82.dp else 64.dp).clip(CircleShape), contentScale=ContentScale.Crop)
+                }
                 if(linked && tab==0)Text("Saved route · $last · Check Sync for updates",color=amber,fontSize=12.sp)
                 if(message.isNotEmpty())Text(message,color=amber,fontSize=14.sp,modifier=Modifier.padding(top=8.dp))
                 when(tab){0->Assistant();1->Route();else->Sync()}
                 Spacer(Modifier.height(14.dp))
             }
             HorizontalDivider(color=stroke)
-            Row(Modifier.fillMaxWidth().background(Color(0xff0f1424))){
+            Row(Modifier.fillMaxWidth().background(Color.White)){
                 listOf(Glyph.Mic,Glyph.LocationOn,Glyph.Sync).forEachIndexed{i,icon->
-                    val color=if(tab==i)lime else muted
+                    val color=if(tab==i)pine else muted
                     Column(Modifier.weight(1f).clickable{if(busy!="Listening")tab=i}.padding(top=10.dp),horizontalAlignment=Alignment.CenterHorizontally){
-                        Icon(icon,null,tint=color)
+                        Icon(icon,null,tint=color,modifier=Modifier.clip(CircleShape).background(if(tab==i) mint else Color.Transparent).padding(horizontal=15.dp,vertical=3.dp))
                         Text(listOf("Voice","Route","Sync")[i],fontSize=12.sp,color=color,modifier=Modifier.padding(vertical=3.dp))
-                        Spacer(Modifier.height(3.dp).width(65.dp).background(if(tab==i)lime else Color.Transparent))
+                        Spacer(Modifier.height(3.dp).width(65.dp).background(if(tab==i)pine else Color.Transparent))
                     }
                 }
             }
@@ -279,16 +298,16 @@ class MainActivity:ComponentActivity(){
     @Composable private fun Assistant(){
         val a=reply
         val has=a!=null
-        val size=if(has)136.dp else if(resources.configuration.screenHeightDp<740)214.dp else 270.dp
-        Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally){
+        val size=if(has) 86.dp else if(resources.configuration.screenHeightDp<740) 112.dp else 148.dp
+        Column(Modifier.fillMaxWidth().padding(top=12.dp).clip(rounded).background(surface).padding(14.dp),horizontalAlignment=Alignment.CenterHorizontally){
             Box(Modifier.size(size).clip(CircleShape).clickable{turn()},contentAlignment=Alignment.Center){
                 Ring(busy=="Listening")
-                Icon(if(busy=="Listening")Glyph.Stop else Glyph.MicNone,"Speak Tamil",tint=white,modifier=Modifier.size(if(has)44.dp else 67.dp))
+                Icon(if(busy=="Listening")Glyph.Stop else Glyph.MicNone,"Speak Tamil",tint=Color.White,modifier=Modifier.size(if(has)30.dp else 42.dp))
             }
             Text(when(busy){""->"Tap to speak";"Listening"->"Listening · tap to stop";else->busy},fontWeight=FontWeight.SemiBold,fontSize=19.sp)
             if(has){
                 Text(heard,fontSize=13.sp,color=muted,modifier=Modifier.padding(top=10.dp))
-                Text(a!!.ta,color=lime,fontSize=16.sp,lineHeight=23.sp,modifier=Modifier.padding(top=5.dp))
+                Text(a!!.ta,color=pine,fontSize=16.sp,lineHeight=23.sp,modifier=Modifier.padding(top=5.dp))
                 Text(a.en,fontSize=15.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=5.dp))
                 if(metrics.isNotEmpty())Text("Input + reply · "+metrics,fontSize=12.sp,color=muted,modifier=Modifier.padding(top=4.dp))
                 if(teachable && busy.isEmpty()){
@@ -330,7 +349,7 @@ class MainActivity:ComponentActivity(){
                     styles.forEachIndexed { i,label ->
                         Row(Modifier.fillMaxWidth().clickable{chooseStyle(i)},verticalAlignment=Alignment.CenterVertically){
                             RadioButton(style==i,{chooseStyle(i)})
-                            Column{Text(label);Text(listOf("சொல்லுங்கள்","சொல்லுங்க","சொல்லுங்கோ")[i],color=lime)}
+                            Column{Text(label);Text(listOf("சொல்லுங்கள்","சொல்லுங்க","சொல்லுங்கோ")[i],color=pine)}
                         }
                     }
                     if(!BuildConfig.COMPACT) Row(verticalAlignment=Alignment.CenterVertically){
@@ -368,7 +387,7 @@ class MainActivity:ComponentActivity(){
         var form by remember(linked){mutableStateOf(!linked)}
         var legal by remember{mutableStateOf(false)}
         Spacer(Modifier.height(15.dp))
-        Text(if(linked)"Last sync · $last" else "Practice mode · local only",color=lime,fontWeight=FontWeight.Bold)
+        Text(if(linked)"Last sync · $last" else "Practice mode · local only",color=pine,fontWeight=FontWeight.Bold)
         if(linked)Row{
             Button({network{store.sync()}},enabled=busy==""){Text("Sync now")}
             TextButton({form=!form}){Text("Sign in")}
@@ -387,7 +406,7 @@ class MainActivity:ComponentActivity(){
         if(entries.isEmpty())Text("No changes on this phone yet.",color=muted)
         entries.take(30).forEach{e->
             val op=JSONObject(e.payload)
-            Text("#${op.getInt("order")}  ·  ${op.getString("action")}  ·  ${e.state}",color=if(e.state=="accepted")lime else amber,modifier=Modifier.padding(vertical=8.dp))
+            Text("#${op.getInt("order")}  ·  ${op.getString("action")}  ·  ${e.state}",color=if(e.state=="accepted")pine else amber,modifier=Modifier.padding(vertical=8.dp))
             val detail=when(e.state){
                 "conflict"->"Order changed elsewhere. Review the latest route."
                 "expired"->"Date expired. Select a new date."
@@ -405,15 +424,15 @@ class MainActivity:ComponentActivity(){
 }
 
 @Composable fun Chip(label:String,icon:ImageVector,mod:Modifier,click:()->Unit){
-    Row(mod.height(46.dp).clip(rounded).background(surface).border(1.dp,stroke,rounded).clickable(onClick=click),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
-        Icon(icon,null,Modifier.size(21.dp),tint=lime);Text(label,fontSize=14.sp,modifier=Modifier.padding(start=8.dp))
+    Row(mod.heightIn(min=54.dp).clip(rounded).background(if(label=="Keyboard") lilac else peach).clickable(onClick=click),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
+        Icon(icon,null,Modifier.size(21.dp),tint=pine);Text(label,fontSize=14.sp,modifier=Modifier.padding(start=8.dp))
     }
 }
 @Composable fun StopCard(s:Stop,next:Boolean,click:()->Unit){
-    Row(Modifier.fillMaxWidth().clip(rounded).background(Brush.linearGradient(listOf(Color(0xff1a2133),surface))).border(1.dp,stroke,rounded).clickable(onClick=click).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
-        Icon(Glyph.Inventory2,null,Modifier.size(30.dp),tint=lime)
+    Row(Modifier.fillMaxWidth().clip(rounded).background(if(next) gold else surface).border(1.dp,stroke,rounded).clickable(onClick=click).padding(16.dp),verticalAlignment=Alignment.CenterVertically){
+        Icon(Glyph.Inventory2,null,Modifier.size(30.dp),tint=pine)
         Column(Modifier.padding(start=13.dp).weight(1f)){
-            Text(if(next)"Next delivery" else s.status,fontSize=13.sp,color=if(next)white else lime,fontWeight=FontWeight.SemiBold)
+            Text(if(next)"Next delivery" else s.status,fontSize=13.sp,color=if(next)ink else pine,fontWeight=FontWeight.SemiBold)
             Text("Order #${s.id}",fontWeight=FontWeight.Bold,fontSize=20.sp,modifier=Modifier.padding(vertical=3.dp))
             Text("${s.name} · ${s.area}",fontSize=13.sp,color=muted)
             if(s.day!="")Text(s.day,fontSize=12.sp,color=muted)
@@ -426,22 +445,15 @@ class MainActivity:ComponentActivity(){
     Canvas(Modifier.size(30.dp)){
         listOf(6,14,25,16,8).forEachIndexed{i,h->
             val x=(3+6*i).dp.toPx();val y=h.dp.toPx()/2
-            drawLine(lime,Offset(x,center.y-y),Offset(x,center.y+y),3.4.dp.toPx(),StrokeCap.Round)
+            drawLine(pine,Offset(x,center.y-y),Offset(x,center.y+y),3.4.dp.toPx(),StrokeCap.Round)
         }
     }
 }
 @Composable fun Ring(active:Boolean){
-    val phase=if(active)rememberInfiniteTransition(label="pulse").animateFloat(0f,6.283f,infiniteRepeatable(tween(1700,easing=LinearEasing)),label="sound").value else 0f
-    Canvas(Modifier.fillMaxSize()){
-        val radius=size.width*.375f
-        drawCircle(Brush.radialGradient(listOf(Color.Transparent,Color.Transparent,Color(0x26359904),Color.Transparent),center,size.width*.5f))
-        val paint=android.graphics.Paint().apply{color=lime.toArgb();strokeCap=android.graphics.Paint.Cap.ROUND;strokeWidth=size.width*.012f;isAntiAlias=true}
-        repeat(104){i->
-            val a=i*2f*PI.toFloat()/104f
-            val h=(.035f+.047f*abs(sin(a*9+phase)*cos(a*13))+.115f*abs(cos(2*a)).pow(34f)+if(active).065f*abs(sin(a*5+phase)) else 0f)*size.width
-            val v=Offset(cos(a),sin(a));val l=center+v*(radius-h*.47f);val u=center+v*(radius+h*.53f)
-            drawLine(lime.copy(alpha=.12f),l,u,size.width*.026f,StrokeCap.Round)
-            drawContext.canvas.nativeCanvas.drawLine(l.x,l.y,u.x,u.y,paint)
-        }
+    Canvas(Modifier.fillMaxSize()) {
+        val radius = size.minDimension * .45f
+        drawCircle(if(active) peach else mint, radius)
+        drawCircle(if(active) gold else Color(0xffb9deca), radius * .82f)
+        drawCircle(pine, radius * .65f)
     }
 }

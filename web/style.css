@@ -2,12 +2,12 @@
   box-sizing: border-box;
 }
 :root {
-  --lime: #baff29;
-  --bg: #080b17;
-  --panel: #111625;
-  --line: #343d54;
-  --gray: #b5bfd2;
-  color: #f7f8fe;
+  --lime: #14634f;
+  --bg: #fffbf2;
+  --panel: #ffffff;
+  --line: #cedfd4;
+  --gray: #465f59;
+  color: #173f38;
   background: var(--bg);
   font:
     16px "Manrope Variable",
@@ -16,7 +16,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(ellipse at 80% -35%, #111933, transparent 60%);
+  background: radial-gradient(ellipse at 80% -35%, #e1f2e6, transparent 60%);
 }
 button,
 input {
@@ -54,8 +54,8 @@ svg {
   flex-shrink: 0;
 }
 header {
-  border-bottom: 1px solid #424961;
-  background: #080c18;
+  border-bottom: 1px solid #d0ded5;
+  background: #fffbf2;
 }
 .bar,
 main {
@@ -103,7 +103,7 @@ nav button {
 nav button.selected,
 .primary {
   background: var(--lime);
-  color: #091100;
+  color: #ffffff;
   font-weight: 800;
 }
 .account {
@@ -112,7 +112,7 @@ nav button.selected,
 }
 .account button {
   margin-left: 11px;
-  border-left: 1px solid #61667a;
+  border-left: 1px solid #b6c7bc;
   padding-left: 23px;
 }
 .account .dropdown {
@@ -134,7 +134,7 @@ i {
   display: inline-block;
 }
 .red {
-  background: #ff725f;
+  background: #a35332;
 }
 .row {
   justify-content: space-between;
@@ -168,8 +168,8 @@ h2 {
 .panel,
 aside,
 form {
-  border: 1px solid #505972;
-  background: linear-gradient(115deg, #151b2c, #0d1221);
+  border: 1px solid #bdcfc3;
+  background: linear-gradient(115deg, #ffffff, #fffdf7);
   border-radius: 15px;
 }
 .stat {
@@ -187,7 +187,7 @@ form {
 }
 .stat.active {
   border-color: var(--lime);
-  background: linear-gradient(115deg, #192a24, #0d1821);
+  background: linear-gradient(115deg, #d9f1e4, #e1f3e9);
 }
 .stat:hover {
   border-color: var(--lime);
@@ -197,7 +197,7 @@ main {
   padding-bottom: 48px;
 }
 .route {
-  border-top: 1px solid #474e64;
+  border-top: 1px solid #d2dfd6;
   padding-top: 18px;
 }
 .loc {
@@ -209,7 +209,7 @@ main {
 }
 .panel {
   overflow: hidden;
-  background: #090e1c;
+  background: #ffffff;
   margin: 15px 0 27px;
 }
 .grid {
@@ -225,22 +225,22 @@ main {
   border-top: 1px solid var(--line);
 }
 .grid:hover:not(.head) {
-  background: #141c2c;
+  background: #f1f6f0;
 }
 .grid svg {
-  color: #7b8ba6;
+  color: #50665c;
 }
 .head {
   font-weight: 750;
-  background: #1c2336;
+  background: #e4eee8;
   min-height: 45px;
   border: 0;
 }
 .status {
   width: max-content;
-  background: #263c12;
-  border: 1px solid #526f20;
-  color: #ccff60;
+  background: #d9f1e4;
+  border: 1px solid #b7d7c3;
+  color: #185641;
   gap: 8px;
   line-height: 1;
   padding: 6px 13px;
@@ -254,14 +254,14 @@ main {
   background: currentColor;
 }
 .Delivered {
-  background: #0c3229;
-  color: #6ef5bd;
-  border-color: #175642;
+  background: #e9e4ff;
+  color: #4e4374;
+  border-color: #c5bbde;
 }
 .Rescheduled {
-  color: #ffe268;
-  background: #352e10;
-  border-color: #6d6022;
+  color: #785024;
+  background: #ffebaf;
+  border-color: #e1d194;
 }
 .log > div {
   padding: 14px 3%;
@@ -270,7 +270,7 @@ main {
 }
 .log > div:first-child {
   border: 0;
-  background: linear-gradient(90deg, #172a22, #111d22);
+  background: linear-gradient(90deg, #fff1d8, #ffe4ca);
 }
 .log small,
 .log b {
@@ -309,7 +309,7 @@ form {
   width: min(440px, 92vw);
 }
 .gate {
-  background: radial-gradient(circle at 50% 45%, #1c2c31, transparent 55%);
+  background: radial-gradient(circle at 50% 45%, #d9f1e4, transparent 55%);
   max-width: none;
 }
 .gate h1 {
@@ -333,11 +333,11 @@ input {
   margin: 8px 0 18px;
 }
 .primary:hover {
-  background: #d4ff78;
-  color: #122000;
+  background: #14634f;
+  color: #ffffff;
 }
 [role="alert"] {
-  color: #ffa774;
+  color: #934519;
   margin: 10px 0;
 }
 @media (max-width: 850px) {
